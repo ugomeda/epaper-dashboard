@@ -17,7 +17,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 FROM python:${PYTHON_VERSION}-slim-bookworm AS runner
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libatomic1 \
+    && apt-get install -y --no-install-recommends libatomic1 tini \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -26,4 +26,5 @@ COPY --from=builder /app/.venv /app/.venv
 RUN python -m playwright install firefox --with-deps
 COPY epaper_dashboard /app/epaper_dashboard
 
+ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["python", "-m", "uvicorn", "epaper_dashboard.app:app", "--host", "0.0.0.0"]
